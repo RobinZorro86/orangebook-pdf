@@ -1,0 +1,15 @@
+{
+  "name": "orangebook-pdf",
+  "version": "1.0.1",
+  "description": "Markdown → Styled Orange Book PDF Generator | 橙皮书风格PDF生成器",
+  "author": "Robin Z · Luffy AI Assistant",
+  "license": "MIT",
+  "keywords": ["pdf", "orangebook", "whitepaper", "weasyprint", "cjk", "chinese", "styled-pdf"],
+  "repository": "https://github.com/RobinZorro86/orangebook-pdf",
+  "dependencies": {
+    "python": ">=3.10",
+    "weasyprint": ">=60.0",
+    "markdown": ">=3.4",
+    "pymupdf": ">=1.23"
+  }
+}
