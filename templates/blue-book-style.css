@@ -1,0 +1,479 @@
+/* Blue Book Style — 蓝皮书风格 CSS（研究报告/行业趋势）
+   Color: Navy Blue #1B3A5C + 辅色 #4A90D9
+   Font: Noto Sans CJK SC (中文) + Noto Sans SC (英文)
+   用途：Markdown → HTML → WeasyPrint PDF 排版
+
+   使用方法：
+   1. 将本 CSS 嵌入 HTML <style> 标签
+   2. 或通过 WeasyPrint HTML(string=html, stylesheets=[CSS(filename=...)]) 加载
+*/
+
+/* ──── Design Tokens ──── */
+:root {
+    --primary: #1B3A5C;
+    --primary-light: #4A90D9;
+    --primary-bg: #F0F5FA;
+    --warning: #C62828;
+    --warning-bg: #FFF5F5;
+    --tip: #1565C0;
+    --tip-bg: #E3F2FD;
+    --text: #333;
+    --heading: #1A1A2E;
+    --muted: #5C6B7A;
+    --code-bg: #1E2A3A;
+    --code-fg: #E0E8F0;
+    --font-cn: "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif;
+    --font-en: "Noto Sans SC", sans-serif;
+    --font-mono: "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+    --book-type: "蓝皮书";
+    --book-type-subtitle: "研究报告 · 行业趋势";
+}
+
+@page {
+    size: A4;
+    margin: 25mm 22mm 25mm 22mm;
+    @top-center { content: ""; }
+    @bottom-center {
+        content: counter(page);
+        font-family: var(--font-cn);
+        font-size: 9pt;
+        color: #999;
+    }
+    @bottom-right {
+        content: var(--book-type);
+        font-family: var(--font-cn);
+        font-size: 8pt;
+        color: #bbb;
+    }
+}
+
+@page :first {
+    margin: 0;
+    @bottom-center { content: none; }
+    @bottom-right { content: none; }
+}
+
+/* ──── Cover Page ──── */
+.cover-page {
+    page: cover;
+    width: 210mm;
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30mm 28mm;
+    background: linear-gradient(145deg, #E8EEF4 0%, #FFFFFF 40%, #D6E4F0 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.cover-page::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8mm;
+    background: var(--primary);
+}
+
+.cover-page::after {
+    content: "";
+    position: absolute;
+    top: 10mm; left: 0;
+    height: 2mm; width: 40mm;
+    background: var(--primary-light);
+}
+
+.cover-meta {
+    font-family: var(--font-cn);
+    font-size: 10pt;
+    color: white;
+    position: absolute;
+    top: 1.5mm; left: 12mm;
+    letter-spacing: 0.5mm;
+}
+
+.cover-title-en {
+    font-family: var(--font-en);
+    font-size: 36pt;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1.2;
+    margin-top: 30mm;
+    margin-bottom: 4mm;
+}
+
+.cover-title-zh {
+    font-family: var(--font-cn);
+    font-size: 28pt;
+    font-weight: 800;
+    color: var(--heading);
+    line-height: 1.3;
+    margin-bottom: 6mm;
+}
+
+.cover-subtitle {
+    font-family: var(--font-cn);
+    font-size: 13pt;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 15mm;
+    border-left: 4px solid var(--primary);
+    padding-left: 12px;
+}
+
+.cover-specs {
+    font-family: var(--font-cn);
+    font-size: 9.5pt;
+    color: #888;
+    line-height: 1.8;
+    margin-top: auto;
+    padding-top: 10mm;
+    border-top: 0.5px solid #ddd;
+}
+
+.cover-specs strong { color: #555; }
+
+.cover-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-family: var(--font-cn);
+    font-size: 9pt;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+/* ──── TOC Page ──── */
+.toc-page {
+    page: toc;
+    page-break-after: always;
+    padding-top: 10mm;
+}
+
+.toc-page h2 {
+    font-size: 20pt;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 5mm;
+    margin-bottom: 8mm;
+}
+
+.toc-page ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc-page li {
+    font-family: var(--font-cn);
+    font-size: 11pt;
+    color: var(--text);
+    padding: 2.5mm 0;
+    border-bottom: 0.5px solid #eee;
+    line-height: 1.6;
+}
+
+.toc-page li.chapter {
+    font-weight: 700;
+    font-size: 12pt;
+    color: var(--heading);
+    margin-top: 3mm;
+}
+
+.toc-page li.chapter .sec-num {
+    color: var(--primary);
+    font-weight: 800;
+    margin-right: 4px;
+}
+
+.toc-page li.appendix {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+/* ──── Body ──── */
+body {
+    font-family: var(--font-cn);
+    font-size: 10.5pt;
+    color: var(--text);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ──── Headings ──── */
+h1 {
+    font-size: 22pt;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 0;
+    margin-bottom: 5mm;
+    page-break-before: always;
+    border-top: 2.5mm solid var(--primary);
+    padding-top: 8mm;
+}
+
+h1:first-of-type { page-break-before: auto; }
+
+h1 .sec-num {
+    color: var(--primary);
+    font-weight: 900;
+}
+
+h1 + .sec-subtitle {
+    font-family: var(--font-en);
+    font-size: 11pt;
+    color: #999;
+    font-weight: 400;
+    margin-top: -3mm;
+    margin-bottom: 6mm;
+    font-style: italic;
+}
+
+h2 {
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--heading);
+    margin-top: 7mm;
+    margin-bottom: 3mm;
+}
+
+h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: #444;
+    margin-top: 5mm;
+    margin-bottom: 2mm;
+}
+
+/* ──── Paragraph ──── */
+p {
+    margin-top: 0;
+    margin-bottom: 3mm;
+    text-align: justify;
+}
+
+/* ──── Blockquote (Callout Box) ──── */
+blockquote {
+    margin: 5mm 0;
+    padding: 4mm 5mm;
+    border-left: 4px solid var(--primary);
+    background: var(--primary-bg);
+    border-radius: 0 4px 4px 0;
+    font-size: 10pt;
+    color: #555;
+    page-break-inside: avoid;
+}
+
+blockquote.tip {
+    border-left-color: var(--tip);
+    background: var(--tip-bg);
+}
+
+blockquote.tip::before {
+    content: "📊 数据洞察 ";
+    font-weight: 700;
+    color: var(--tip);
+    font-size: 10.5pt;
+    display: block;
+    margin-bottom: 2mm;
+}
+
+blockquote.warning {
+    border-left-color: var(--warning);
+    background: var(--warning-bg);
+}
+
+blockquote.warning::before {
+    content: "⚠ 风险提示 ";
+    font-weight: 700;
+    color: var(--warning);
+    font-size: 10.5pt;
+    display: block;
+    margin-bottom: 2mm;
+}
+
+blockquote.experience {
+    border-left-color: var(--primary);
+    background: #EDF2F7;
+}
+
+blockquote.experience::before {
+    content: "🔑 核心发现 ";
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 10.5pt;
+    display: block;
+    margin-bottom: 2mm;
+}
+
+/* ──── Tables ──── */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5mm 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+thead {
+    background: var(--primary);
+    color: white;
+}
+
+th {
+    padding: 3mm 4mm;
+    font-weight: 700;
+    text-align: left;
+    font-size: 9.5pt;
+}
+
+td {
+    padding: 2.5mm 4mm;
+    border-bottom: 0.5px solid #e8e8e8;
+    vertical-align: top;
+}
+
+tr:nth-child(even) { background: #F8FAFC; }
+
+/* ──── Lists ──── */
+ul, ol {
+    padding-left: 6mm;
+    margin-bottom: 3mm;
+}
+
+li { margin-bottom: 1.5mm; }
+
+li::marker {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* ──── Inline Code ──── */
+code {
+    font-family: var(--font-mono);
+    font-size: 9pt;
+    background: #EFF3F8;
+    padding: 0.5mm 2mm;
+    border-radius: 3px;
+    color: var(--primary);
+    border: 0.5px solid #C8D6E5;
+}
+
+/* ──── Code Block ──── */
+pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 5mm;
+    border-radius: 5px;
+    font-size: 9pt;
+    line-height: 1.6;
+    overflow-x: auto;
+    page-break-inside: avoid;
+    margin: 4mm 0;
+}
+
+pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: 9pt;
+}
+
+/* ──── Strong / Emphasis ──── */
+strong { font-weight: 700; color: var(--heading); }
+
+em {
+    color: var(--primary);
+    font-style: normal;
+    font-weight: 600;
+}
+
+/* ──── Horizontal Rule ──── */
+hr {
+    border: none;
+    height: 0.5px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    margin: 6mm 0;
+}
+
+/* ──── Chapter Divider ──── */
+.chapter-divider {
+    height: 3mm;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 50%, transparent 100%);
+    margin: 8mm 0 5mm 0;
+    border-radius: 1.5mm;
+}
+
+/* ──── Data Highlight Box ──── */
+.data-box {
+    background: linear-gradient(135deg, #E8EEF4, #FFFFFF);
+    border: 1.5px solid #9DB9D4;
+    border-radius: 6px;
+    padding: 5mm;
+    margin: 5mm 0;
+    page-break-inside: avoid;
+}
+
+.data-box .data-number {
+    font-size: 24pt;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1;
+}
+
+.data-box .data-label {
+    font-size: 10pt;
+    color: var(--muted);
+    margin-top: 1mm;
+}
+
+/* ──── Key Takeaway ──── */
+.key-takeaway {
+    background: var(--primary);
+    color: white;
+    padding: 4mm 6mm;
+    border-radius: 5px;
+    margin: 5mm 0;
+    page-break-inside: avoid;
+}
+
+.key-takeaway strong { color: #A8D0F0; }
+
+/* ──── Step Number ──── */
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 8mm;
+    height: 8mm;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 11pt;
+    margin-right: 3mm;
+    vertical-align: middle;
+}
+
+/* ──── Appendix ──── */
+.appendix-section h1 {
+    border-top-color: #999;
+    color: var(--muted);
+}
+
+/* ──── Page Break Utilities ──── */
+.page-break { page-break-after: always; }
+.no-break { page-break-inside: avoid; }
+
+/* ──── Footer Note ──── */
+.footnote {
+    font-size: 8.5pt;
+    color: #999;
+    border-top: 0.5px solid #ddd;
+    padding-top: 2mm;
+    margin-top: 8mm;
+}

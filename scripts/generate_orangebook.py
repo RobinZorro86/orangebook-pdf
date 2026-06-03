@@ -36,6 +36,8 @@ def parse_args():
     p.add_argument("--version", default="V1.0", help="Version label")
     p.add_argument("--date", default="", help="Date label (e.g. 2026年5月)")
     p.add_argument("--footer", default="橙皮书", help="Footer text")
+    p.add_argument("--theme", default="orange", choices=["orange", "white", "blue"],
+                    help="Book theme: orange=实操手册, white=正式说明/权威报告, blue=研究报告/行业趋势")
     p.add_argument("--css", default=None, help="Custom CSS file path (default: bundled)")
     p.add_argument("--author", default="Robin Z · Luffy AI Assistant", help="Cover author line")
     p.add_argument("--badges", default="", help="Cover badges, comma-separated key:value pairs")
@@ -110,7 +112,14 @@ def postprocess_html(html: str) -> str:
 
 
 def build_cover(args) -> str:
-    """Build cover page HTML."""
+    """Build cover page HTML with theme-aware subtitle."""
+    theme_meta = {
+        "orange": ("橙皮书系列 · 实操手册", "橙皮书"),
+        "white": ("白皮书 · 正式说明", "白皮书"),
+        "blue": ("蓝皮书 · 研究报告", "蓝皮书"),
+    }
+    book_label, book_type = theme_meta.get(args.theme, theme_meta["orange"])
+
     badges_html = ""
     if args.badges:
         for badge in args.badges.split(","):
@@ -128,7 +137,7 @@ def build_cover(args) -> str:
     <div class="cover-title-en">{args.title}</div>
     <div class="cover-title-zh">{args.subtitle.replace('——', '<br/>——')}</div>
     <div class="cover-subtitle">
-        橙皮书系列 · 实操手册
+        {book_label}
     </div>
     <div class="cover-specs">
         {badges_html}
@@ -158,13 +167,19 @@ def build_toc(args) -> str:
     return toc_html
 
 
-def load_css(custom_path: str = None) -> str:
-    """Load CSS stylesheet. Use custom path or bundled default."""
+def load_css(custom_path: str = None, theme: str = "orange") -> str:
+    """Load CSS stylesheet. Use custom path or bundled theme default."""
     if custom_path:
         return Path(custom_path).read_text(encoding="utf-8")
 
-    # Use bundled CSS
-    bundled = Path(__file__).parent.parent / "templates" / "orange-book-style.css"
+    # Use theme-specific CSS
+    theme_css = {
+        "orange": "orange-book-style.css",
+        "white": "white-book-style.css",
+        "blue": "blue-book-style.css",
+    }
+    css_file = theme_css.get(theme, "orange-book-style.css")
+    bundled = Path(__file__).parent.parent / "templates" / css_file
     if bundled.exists():
         return bundled.read_text(encoding="utf-8")
 
@@ -193,9 +208,13 @@ def main():
     toc_html = build_toc(args)
 
     # Load CSS and inject footer
-    css_content = load_css(args.css)
-    if args.footer:
-        css_content = css_content.replace('content: "橙皮书";', f'content: "{args.footer}";')
+    css_content = load_css(args.css, args.theme)
+    # Determine book type label for footer
+    theme_footer = {"orange": "橙皮书", "white": "白皮书", "blue": "蓝皮书"}.get(args.theme, "橙皮书")
+    footer_text = args.footer if args.footer != "橙皮书" else theme_footer
+    # Replace all book-type CSS footer placeholders with actual footer text
+    for placeholder in ["橙皮书", "白皮书", "蓝皮书"]:
+        css_content = css_content.replace(f'content: "{placeholder}";', f'content: "{footer_text}";')
 
     # Assemble
     full_html = f"""<!DOCTYPE html>
