@@ -386,3 +386,4 @@ V1 MD → 分析薄弱章节 → 3-5路并行搜索 → 新资料入库 wiki →
 | v1.2 | 2026-05-30 | 新增小版本增量更新模式（V2.0→V2.1 patch 精确替换）和基准数据过期验证规则 |
 | v1.3 | 2026-05-31 | 新增 CJK 语言污染检测：dim3 失败模式表+grep 扫描命令+dim4 检查点+Verification Checklist 条目。来源：BASE 橙皮书 V2 子 Agent 生成内容混入韩文/阿拉伯文字符，首次 PDF 渲染后视觉检查才发现 |
 | v1.5 | 2026-06-02 | 新增三色书系主题系统：`--theme orange/white/blue`，白皮书（Charcoal+Gold）、蓝皮书（Navy Blue）。Python脚本新增 `--theme` 参数，CSS 新增 `white-book-style.css`/`blue-book-style.css`，SKILL 触发词和命名约定扩展为三色 |
+| v1.6 | 2026-06-05 | **新增视觉审查流水线**：<br/>1. `pdf_review.py` — 8 项自动检查（标题截断/目录完整性/页脚/章节编号/CJK 污染/Mermaid/表格溢出/空章节）<br/>2. `pdf_autofix.py` — 2 类硬伤自动修复（章节号重复/L 层级冲突）<br/>3. `generate_orangebook.py` 集成 review 钩子——生成 PDF 后自动审查并输出报告<br/>**触发原因**：Robin 5/3 反馈"IG 报告 5 个结构问题（标题截断/目录空白/页脚错/章节冲突）都是生成后肉眼发现"，要求增加自动审查。 |

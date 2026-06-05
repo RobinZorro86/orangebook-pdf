@@ -259,6 +259,19 @@ def main():
     except ImportError:
         print("(Install PyMuPDF for page count verification)")
 
+    # === v0.2 视觉审查钩子（Robin 5/3）===
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent))
+        from pdf_review import run_review, print_report
+        review = run_review(out_path, source_md=src_path)
+        print()
+        print_report(review)
+        if review.has_errors:
+            print(f"\n⚠️  PDF 有 {review.summary['errors']} 个硬伤，建议运行 pdf_autofix.py 修复源 MD 后重生成")
+    except ImportError as e:
+        print(f"(Skip review: {e})")
+
 
 if __name__ == "__main__":
     main()
